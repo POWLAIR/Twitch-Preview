@@ -1,6 +1,32 @@
 // Éléments DOM
 const messageElement = document.getElementById('message');
 const errorElement = document.getElementById('error');
+const spinnerElement = document.getElementById('spinner');
+const successIconElement = document.getElementById('successIcon');
+
+function closeAuthPage() {
+    setTimeout(async () => {
+        try {
+            const currentTab = await browser.tabs.getCurrent();
+            if (currentTab?.id) {
+                await browser.tabs.remove(currentTab.id);
+                return;
+            }
+        } catch (error) {
+            console.warn('Impossible de fermer l’onglet via browser.tabs:', error);
+        }
+
+        window.close();
+    }, 1200);
+}
+
+function showSuccessAndClose(message = 'Authentification réussie !') {
+    spinnerElement.style.display = 'none';
+    successIconElement.style.display = 'block';
+    messageElement.textContent = message;
+    messageElement.classList.add('success');
+    closeAuthPage();
+}
 
 // Fonction principale
 async function handleAuth() {
@@ -42,10 +68,7 @@ async function handleAuth() {
         });
 
         if (response && response.success) {
-            messageElement.textContent = 'Authentification réussie !';
-            setTimeout(() => {
-                window.close();
-            }, 1500);
+            showSuccessAndClose();
         } else {
             const errorMsg = response?.error || "Erreur lors de l'enregistrement du token";
             console.error('Firefox Auth - Erreur de sauvegarde:', errorMsg);
@@ -59,6 +82,8 @@ async function handleAuth() {
 
 // Affiche un message d'erreur
 function showError(message) {
+    spinnerElement.style.display = 'none';
+    successIconElement.style.display = 'none';
     messageElement.style.display = 'none';
     errorElement.textContent = message;
     errorElement.style.display = 'block';
@@ -85,8 +110,7 @@ window.addEventListener('message', async (event) => {
             });
 
             if (response.success) {
-                // Ferme la fenêtre d'authentification
-                window.close();
+                showSuccessAndClose();
             } else {
                 throw new Error(response.error || "Erreur lors de l'enregistrement du token");
             }
