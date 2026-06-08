@@ -3,10 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // React Strict Mode pour le développement
   reactStrictMode: true,
-  
-  // Optimisations de performance
-  swcMinify: true,
-  
+
   // Configuration des headers de sécurité
   async headers() {
     return [
